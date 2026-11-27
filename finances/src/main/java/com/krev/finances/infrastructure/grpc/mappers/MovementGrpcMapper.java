@@ -26,9 +26,9 @@ public class MovementGrpcMapper {
 
     private MovementType toDomainType(
             com.krev.finances.infrastructure.grpc.MovementType type
-    ){
+    ) {
         switch (type) {
-            case INCOME :
+            case INCOME:
                 return MovementType.INCOME;
 
             case EXPENSE:
@@ -45,7 +45,7 @@ public class MovementGrpcMapper {
                 .setType(toGrpcType(movement.getType()))
                 .setAmount(movement.getAmount())
                 .setDate(movement.getDate().toString())
-                .setDescription(movement.getDescription())
+                .setDescription(movement.getDescription() == null ? "" : movement.getDescription())
                 .setUserId(movement.getUserId())
                 .build();
     }
@@ -53,7 +53,7 @@ public class MovementGrpcMapper {
     private com.krev.finances.infrastructure.grpc.MovementType toGrpcType(
             MovementType type
     ) {
-        switch (type){
+        switch (type) {
             case INCOME:
                 return com.krev.finances.infrastructure.grpc.MovementType.INCOME;
 
@@ -67,19 +67,19 @@ public class MovementGrpcMapper {
 
     public GetMovementPerMonthDto toPeriod(GetMovementsByMonthRequest request, String userId) {
         return new GetMovementPerMonthDto(
-            request.getMonth(),
-            request.getYear(),
-            Long.parseLong(userId)
+                request.getMonth(),
+                request.getYear(),
+                Long.parseLong(userId)
         );
     }
 
-    private com.krev.finances.infrastructure.grpc.Movement toGrpcMovement(Movement movement){
+    private com.krev.finances.infrastructure.grpc.Movement toGrpcMovement(Movement movement) {
         return com.krev.finances.infrastructure.grpc.Movement.newBuilder()
                 .setId(movement.getId())
                 .setType(toGrpcType(movement.getType()))
                 .setAmount(movement.getAmount())
                 .setDate(movement.getDate().toString())
-                .setDescription(movement.getDescription())
+                .setDescription(movement.getDescription() == null ? "" : movement.getDescription())
                 .setUserId(movement.getUserId())
                 .build();
     }
@@ -87,7 +87,7 @@ public class MovementGrpcMapper {
     public GetMovementsByMonthResponse toGrpc(List<Movement> movements) {
         GetMovementsByMonthResponse.Builder builder = GetMovementsByMonthResponse.newBuilder();
 
-        for(Movement movement : movements) {
+        for (Movement movement : movements) {
             builder.addMovements(toGrpcMovement(movement));
         }
 
