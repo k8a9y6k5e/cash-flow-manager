@@ -37,6 +37,7 @@ public class MovementRepositoryAdapter implements MovementRepositoryPort {
                 entity.getId(),
                 entity.getType(),
                 entity.getAmount(),
+                entity.getDate(),
                 entity.getDescription(),
                 entity.getUserId()
         );
@@ -56,7 +57,7 @@ public class MovementRepositoryAdapter implements MovementRepositoryPort {
     private List<Movement> toListedDomain(List<MovementEntity> listedEntity) {
         List<Movement> movementList = new ArrayList<>();
 
-        for(MovementEntity movementEntity : listedEntity) {
+        for (MovementEntity movementEntity : listedEntity) {
             movementList.add(toDatedDomain(movementEntity));
         }
 
