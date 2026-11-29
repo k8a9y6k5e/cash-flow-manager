@@ -1,0 +1,82 @@
+package com.krev.auth.application.service;
+
+import com.krev.auth.application.port.in.dto.*;
+import com.krev.auth.application.port.out.*;
+import com.krev.auth.domain.entity.User;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+class UserLoginServiceTest {
+    @Mock
+    UserRepositoryAdapter repository;
+
+    @Mock
+    TokenGeneratorUseCase tokenGenerator;
+
+    @InjectMocks
+    UserLoginService service;
+
+    @Test
+    void authenticatesByEmailAndReturnsToken() {
+        when(repository.findByEmail("test@example.com")).thenReturn(user());
+        when(tokenGenerator.generateToken(1L)).thenReturn("jwt");
+
+        assertEquals(
+                "jwt",
+                service.execute(new LoginDto("test@example.com", null, "password123")).token()
+        );
+
+        verify(repository, never()).findByUsername(anyString());
+        verify(tokenGenerator).generateToken(1L);
+    }
+
+    @Test
+    void authenticatesByUsernameWhenEmailIsAbsent() {
+        when(repository.findByUsername("test")).thenReturn(user());
+        when(tokenGenerator.generateToken(1L)).thenReturn("jwt");
+
+        assertEquals(
+                "jwt",
+                service.execute(new LoginDto(null, "test", "password123")).token()
+        );
+
+        verify(repository).findByUsername("test");
+    }
+
+    @Test
+    void rejectsInvalidPasswordAndMissingLoginIdentifier() {
+        when(repository.findByEmail("test@example.com")).thenReturn(user());
+
+        assertEquals(
+                "Invalid password",
+                assertThrows(
+                        RuntimeException.class,
+                        () -> service.execute(new LoginDto("test@example.com", null, "wrong-pass"))
+                ).getMessage()
+        );
+
+        assertThrows(
+                RuntimeException.class,
+                () -> service.execute(new LoginDto(null, " ", "password123"))
+        );
+
+        verify(tokenGenerator, never()).generateToken(any());
+    }
+
+    private User user() {
+        return new User(
+                1L,
+                "test",
+                new BCryptPasswordEncoder().encode("password123"),
+                "test@example.com"
+        );
+    }
+}
