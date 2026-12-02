@@ -25,3 +25,4 @@ replay_pid*
 .env
 Auth/src/main/resources/application.properties
 finances/src/main/resources/application.properties
+Auth/.aiassistant/rules/AGENTS.md
