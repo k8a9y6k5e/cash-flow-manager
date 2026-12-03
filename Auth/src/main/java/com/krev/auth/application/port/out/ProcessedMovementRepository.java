@@ -1,7 +1,7 @@
 package com.krev.auth.application.port.out;
 
 public interface ProcessedMovementRepository {
-    boolean exists(String movementId);
+    boolean exists(Long movementId);
 
-    void markProcessed(String movementId);
+    void markProcessed(Long movementId);
 }

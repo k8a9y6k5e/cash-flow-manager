@@ -16,12 +16,12 @@ import java.time.LocalDateTime;
 public class ProcessedMovementJpaEntity {
     @Id
     @Column(name = "movement_id", nullable = false)
-    private String movementId;
+    private Long movementId;
 
     @Column(name = "processed_at", nullable = false)
     private LocalDateTime processedAt;
 
-    public ProcessedMovementJpaEntity(String movementId) {
+    public ProcessedMovementJpaEntity(Long movementId) {
         this.movementId = movementId;
         this.processedAt = LocalDateTime.now();
     }

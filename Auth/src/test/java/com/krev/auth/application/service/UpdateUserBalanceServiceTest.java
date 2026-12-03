@@ -26,42 +26,42 @@ class UpdateUserBalanceServiceTest {
     void updatesAndMarksAfterSave() {
         User user = user(20L);
 
-        when(processed.exists("m1")).thenReturn(false);
+        when(processed.exists(1L)).thenReturn(false);
         when(users.findById(1L)).thenReturn(user);
         when(users.save(user)).thenReturn(user);
 
-        service.execute("m1", "INCOME", 30L, 1L);
+        service.execute("1", "INCOME", 30L, 1L);
 
         assertEquals(50L, user.getBalance());
 
         InOrder order = inOrder(users, processed);
         order.verify(users).save(user);
-        order.verify(processed).markProcessed("m1");
+        order.verify(processed).markProcessed(1L);
     }
 
     @Test
     void subtractsExpense() {
         User user = user(80L);
 
-        when(processed.exists("m1")).thenReturn(false);
+        when(processed.exists(1L)).thenReturn(false);
         when(users.findById(1L)).thenReturn(user);
         when(users.save(user)).thenReturn(user);
 
-        service.execute("m1", "EXPENSE", 25L, 1L);
+        service.execute("1", "EXPENSE", 25L, 1L);
 
         assertEquals(55L, user.getBalance());
-        verify(processed).markProcessed("m1");
+        verify(processed).markProcessed(1L);
     }
 
     @Test
     void ignoresDuplicateWithoutUpdatingUser() {
-        when(processed.exists("m1")).thenReturn(true);
+        when(processed.exists(1L)).thenReturn(true);
 
-        service.execute("m1", "INCOME", 30L, 4L);
+        service.execute("1", "INCOME", 30L, 4L);
 
         verify(users, never()).findById(1L);
         verify(users, never()).save(any());
-        verify(processed, never()).markProcessed(anyString());
+        verify(processed, never()).markProcessed(anyLong());
     }
 
     @Test
@@ -71,23 +71,23 @@ class UpdateUserBalanceServiceTest {
                 () -> service.execute(" ", "INCOME", 1L, 1L)
         );
 
-        verify(processed, never()).exists(anyString());
+        verify(processed, never()).exists(anyLong());
     }
 
     @Test
     void doesNotMarkMovementWhenBalanceUpdateFails() {
         User user = user(20L);
 
-        when(processed.exists("m1")).thenReturn(false);
+        when(processed.exists(1L)).thenReturn(false);
         when(users.findById(1L)).thenReturn(user);
 
         assertThrows(
                 IllegalArgumentException.class,
-                () -> service.execute("m1", "TRANSFER", 10L, 1L)
+                () -> service.execute("1", "TRANSFER", 10L, 1L)
         );
 
         verify(users, never()).save(any());
-        verify(processed, never()).markProcessed("m1");
+        verify(processed, never()).markProcessed(1L);
     }
 
     private User user(Long balance) {

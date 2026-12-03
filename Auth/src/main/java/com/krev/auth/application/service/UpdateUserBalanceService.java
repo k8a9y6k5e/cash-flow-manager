@@ -27,13 +27,15 @@ public class UpdateUserBalanceService implements UpdateUserBalanceUseCase {
             throw new IllegalArgumentException("Movement id is required");
         }
 
-        if (processedMovementRepository.exists(movementId)) {
+        Long longMovementId = Long.parseLong(movementId);
+
+        if (processedMovementRepository.exists(longMovementId)) {
             return;
         }
 
         User user = userRepository.findById(userId);
         user.updateBalance(movementType, amount);
         userRepository.save(user);
-        processedMovementRepository.markProcessed(movementId);
+        processedMovementRepository.markProcessed(longMovementId);
     }
 }

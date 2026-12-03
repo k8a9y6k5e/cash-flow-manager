@@ -19,23 +19,23 @@ class ProcessedMovementPersistenceAdapterTest {
 
     @Test
     void checksProcessedId() {
-        when(repository.existsById("move-1")).thenReturn(true);
+        when(repository.existsById(1L)).thenReturn(true);
 
-        assertTrue(adapter.exists("move-1"));
+        assertTrue(adapter.exists(1L));
 
-        verify(repository).existsById("move-1");
+        verify(repository).existsById(1L);
     }
 
     @Test
     void persistsProcessedIdAndTimestamp() {
-        adapter.markProcessed("move-1");
+        adapter.markProcessed(1L);
 
         ArgumentCaptor<ProcessedMovementJpaEntity> captor =
                 ArgumentCaptor.forClass(ProcessedMovementJpaEntity.class);
 
         verify(repository).save(captor.capture());
 
-        assertEquals("move-1", captor.getValue().getMovementId());
+        assertEquals(1L, captor.getValue().getMovementId());
         assertNotNull(captor.getValue().getProcessedAt());
     }
 }

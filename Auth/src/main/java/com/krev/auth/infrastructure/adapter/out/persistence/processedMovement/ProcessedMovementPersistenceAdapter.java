@@ -12,12 +12,12 @@ public class ProcessedMovementPersistenceAdapter implements ProcessedMovementRep
     }
 
     @Override
-    public boolean exists(String movementId) {
+    public boolean exists(Long movementId) {
         return repository.existsById(movementId);
     }
 
     @Override
-    public void markProcessed(String movementId) {
+    public void markProcessed(Long movementId) {
         repository.save(new ProcessedMovementJpaEntity(movementId));
     }
 }
