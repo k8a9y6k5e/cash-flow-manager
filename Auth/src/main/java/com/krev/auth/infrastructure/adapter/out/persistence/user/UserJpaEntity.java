@@ -30,8 +30,10 @@ public class UserJpaEntity {
     private Long balance = 0L;
 
     @CreatedDate
+    @Column(nullable = false, updatable = false)
     LocalDateTime createdDate;
 
     @LastModifiedDate
+    @Column(nullable = false)
     LocalDateTime lastModifiedDate;
 }
