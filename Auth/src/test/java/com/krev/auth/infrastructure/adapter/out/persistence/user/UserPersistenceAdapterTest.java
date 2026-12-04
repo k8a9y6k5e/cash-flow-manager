@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -44,6 +45,23 @@ class UserPersistenceAdapterTest {
         assertEquals(0L, captor.getValue().getBalance());
         assertEquals(1L, result.getId());
         assertEquals(0L, result.getBalance());
+    }
+
+    @Test
+    void preservesCreatedDateWhenUpdatingUser() {
+        LocalDateTime createdDate = LocalDateTime.of(2026, 12, 1, 10, 30);
+        UserJpaEntity existingEntity = entity(1L, "test", "encoded", "test@example.com", 22L);
+        existingEntity.setCreatedDate(createdDate);
+        when(repository.findById(1L)).thenReturn(Optional.of(existingEntity));
+        when(repository.save(existingEntity)).thenReturn(existingEntity);
+
+        User updatedUser = new User(1L, "updated", "updated-encoded", "test@example.com", 30L);
+        adapter.save(updatedUser);
+
+        assertEquals(createdDate, existingEntity.getCreatedDate());
+        assertEquals("updated", existingEntity.getUsername());
+        assertEquals("updated-encoded", existingEntity.getPassword());
+        assertEquals(30L, existingEntity.getBalance());
     }
 
     @Test
