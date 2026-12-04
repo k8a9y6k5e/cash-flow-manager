@@ -104,13 +104,13 @@ class AuthEndToEndTest {
                 producerProperties,
                 new StringSerializer(),
                 new StringSerializer())) {
-            producer.send(new ProducerRecord<>(MOVEMENT_CONFIRMATION_TOPIC, "movement-e2e-1",
+            producer.send(new ProducerRecord<>(MOVEMENT_CONFIRMATION_TOPIC, "1",
                     objectMapper.writeValueAsString(new MovementConfirmatedRequestedEvent("INCOME", 100L, userId))))
                     .get(10, TimeUnit.SECONDS);
-            producer.send(new ProducerRecord<>(MOVEMENT_CONFIRMATION_TOPIC, "movement-e2e-1",
+            producer.send(new ProducerRecord<>(MOVEMENT_CONFIRMATION_TOPIC, "1",
                     objectMapper.writeValueAsString(new MovementConfirmatedRequestedEvent("INCOME", 100L, userId))))
                     .get(10, TimeUnit.SECONDS);
-            producer.send(new ProducerRecord<>(MOVEMENT_CONFIRMATION_TOPIC, "movement-e2e-2",
+            producer.send(new ProducerRecord<>(MOVEMENT_CONFIRMATION_TOPIC, "2",
                     objectMapper.writeValueAsString(new MovementConfirmatedRequestedEvent("EXPENSE", 25L, userId))))
                     .get(10, TimeUnit.SECONDS);
         }

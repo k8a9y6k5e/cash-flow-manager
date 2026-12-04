@@ -39,11 +39,9 @@ public class UserPersistenceAdapter implements UserRepositoryAdapter {
     }
 
     private UserJpaEntity toEntity(User user){
-        UserJpaEntity entity = new UserJpaEntity();
-
-        if(!(user.getId() == null)) {
-            entity.setId(user.getId());
-        }
+        UserJpaEntity entity = user.getId() == null
+                ? new UserJpaEntity()
+                : userJpaRepository.findById(user.getId()).orElseThrow();
 
         entity.setUsername(user.getUsername());
         entity.setPassword(user.getPassword());
