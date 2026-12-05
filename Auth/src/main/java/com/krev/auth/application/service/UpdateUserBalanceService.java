@@ -1,6 +1,7 @@
 package com.krev.auth.application.service;
 
 import com.krev.auth.application.port.in.UpdateUserBalanceUseCase;
+import com.krev.auth.application.exceptions.InvalidMovementIdException;
 import com.krev.auth.application.port.out.ProcessedMovementRepository;
 import com.krev.auth.application.port.out.UserRepositoryAdapter;
 import com.krev.auth.domain.entity.User;
@@ -24,10 +25,15 @@ public class UpdateUserBalanceService implements UpdateUserBalanceUseCase {
     @Transactional
     public void execute(String movementId, String movementType, Long amount, Long userId) {
         if (movementId == null || movementId.isBlank()) {
-            throw new IllegalArgumentException("Movement id is required");
+            throw new InvalidMovementIdException("Movement id is required");
         }
 
-        Long longMovementId = Long.parseLong(movementId);
+        Long longMovementId;
+        try {
+            longMovementId = Long.parseLong(movementId);
+        } catch (NumberFormatException exception) {
+            throw new InvalidMovementIdException("Movement id must be numeric", exception);
+        }
 
         if (processedMovementRepository.exists(longMovementId)) {
             return;

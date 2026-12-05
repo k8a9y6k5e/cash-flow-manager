@@ -3,6 +3,8 @@ package com.krev.auth.application.service;
 import com.krev.auth.application.port.in.UserLoginUseCase;
 import com.krev.auth.application.port.in.dto.LoginDto;
 import com.krev.auth.application.port.in.dto.LoginReturnDto;
+import com.krev.auth.application.exceptions.InvalidCredentialsException;
+import com.krev.auth.application.exceptions.UserNotFoundException;
 import com.krev.auth.application.port.out.TokenGeneratorUseCase;
 import com.krev.auth.application.port.out.UserRepositoryAdapter;
 import com.krev.auth.domain.entity.User;
@@ -31,8 +33,8 @@ public class UserLoginService implements UserLoginUseCase {
     public LoginReturnDto execute(LoginDto body) {
         User user = findUser(body.username(), body.email());
 
-        if(!passwordEncoder.matches(body.password(), user.getPassword())){
-            throw new RuntimeException("Invalid password");
+        if(body.password() == null || !passwordEncoder.matches(body.password(), user.getPassword())){
+            throw new InvalidCredentialsException();
         }
 
         return new LoginReturnDto(
@@ -41,18 +43,23 @@ public class UserLoginService implements UserLoginUseCase {
     }
 
     private User findUser(String username, String email) {
-        try {
-            if(email != null && !email.isBlank()){
-                return userRepository.findByEmail(email);
+        User user;
+        if(email != null && !email.isBlank()){
+            user = userRepository.findByEmail(email);
+        } else if (username != null && !username.isBlank()){
+            try {
+                user = userRepository.findByUsername(username);
+            } catch (UserNotFoundException exception) {
+                throw new InvalidCredentialsException();
             }
-            else if (username != null && !username.isBlank()){
-                return userRepository.findByUsername(username);
-            }
-            else {
-                throw new Exception("No one valid value passed");
-            }
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        } else {
+            throw new InvalidCredentialsException();
         }
+
+        if (user == null) {
+            throw new InvalidCredentialsException();
+        }
+
+        return user;
     }
 }

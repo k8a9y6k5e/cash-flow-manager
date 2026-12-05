@@ -3,6 +3,7 @@ package com.krev.auth.application.service;
 import com.krev.auth.application.port.in.UserRegisterUseCase;
 import com.krev.auth.application.port.in.dto.RegisterDto;
 import com.krev.auth.application.port.in.dto.RegisterReturnDto;
+import com.krev.auth.application.exceptions.EmailAlreadyInUseException;
 import com.krev.auth.application.port.out.TokenGeneratorUseCase;
 import com.krev.auth.application.port.out.UserRepositoryAdapter;
 import com.krev.auth.domain.entity.User;
@@ -27,23 +28,18 @@ public class  UserRegisterService implements UserRegisterUseCase {
         this.tokenGenerator = tokenGenerator;
     }
 
-    public RegisterReturnDto execute(RegisterDto body) throws Exception {
-        try {
-            if(userRepository.findByEmail(body.email()) != null){
-                throw new RuntimeException("Email already used");
-            }
-
-            String password = passwordEncoder.encode(body.password());
-
-            User user = userRepository.save(createUserValue(body, password));
-
-            String token = tokenGenerator.generateToken(user.getId());
-
-            return new RegisterReturnDto(token);
+    public RegisterReturnDto execute(RegisterDto body) {
+        if(userRepository.findByEmail(body.email()) != null){
+            throw new EmailAlreadyInUseException("Email already used");
         }
-        catch (Exception ex) {
-            throw new Exception(ex.getMessage());
-        }
+
+        String password = passwordEncoder.encode(body.password());
+
+        User user = userRepository.save(createUserValue(body, password));
+
+        String token = tokenGenerator.generateToken(user.getId());
+
+        return new RegisterReturnDto(token);
     }
 
     private User createUserValue(RegisterDto body, String password) {
