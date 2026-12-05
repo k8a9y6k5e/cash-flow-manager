@@ -3,6 +3,8 @@ package com.krev.auth.infrastructure.controller;
 import com.krev.auth.application.port.in.UserLoginUseCase;
 import com.krev.auth.application.port.in.UserRegisterUseCase;
 import com.krev.auth.application.port.in.dto.*;
+import com.krev.auth.application.exceptions.EmailAlreadyInUseException;
+import com.krev.auth.application.exceptions.InvalidCredentialsException;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -30,7 +32,9 @@ class AuthControllerTest {
         validator.afterPropertiesSet();
         json=new ObjectMapper();
         mvc = MockMvcBuilders.standaloneSetup(new AuthController(register,login))
-                .setValidator(validator).build();
+                .setValidator(validator)
+                .setControllerAdvice(new GlobalExceptionHandler())
+                .build();
     }
 
     @AfterEach
@@ -95,5 +99,29 @@ class AuthControllerTest {
                         .value("login-token"));
 
         verify(login).execute(dto);
+    }
+
+    @Test
+    void mapsDuplicateEmailToConflictResponse() throws Exception {
+        when(register.execute(org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new EmailAlreadyInUseException("Email already used"));
+
+        mvc.perform(post("/auth/register")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"username\":\"test\",\"email\":\"test@example.com\",\"password\":\"password123\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.message").value("Email already used"));
+    }
+
+    @Test
+    void mapsInvalidCredentialsToUnauthorizedResponse() throws Exception {
+        when(login.execute(org.mockito.ArgumentMatchers.any()))
+                .thenThrow(new InvalidCredentialsException());
+
+        mvc.perform(post("/auth/login")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"username\":\"test\",\"password\":\"password123\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid credentials"));
     }
 }

@@ -1,5 +1,6 @@
 package com.krev.auth.domain.entity;
 
+import com.krev.auth.domain.exceptions.DomainEntityException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -26,9 +27,9 @@ class UserTest {
 
     @Test
     void rejectsBlankIdentityFields() {
-        assertThrows(RuntimeException.class, () -> new User(" ", "hash", "test@example.com"));
-        assertThrows(RuntimeException.class, () -> new User("test", " ", "test@example.com"));
-        assertThrows(RuntimeException.class, () -> new User("test", "hash", " "));
+        assertThrows(DomainEntityException.class, () -> new User(" ", "hash", "test@example.com"));
+        assertThrows(DomainEntityException.class, () -> new User("test", " ", "test@example.com"));
+        assertThrows(DomainEntityException.class, () -> new User("test", "hash", " "));
     }
 
     @Test
@@ -46,9 +47,9 @@ class UserTest {
     void rejectsInvalidMovementOrAmountAndDetectsOverflow() {
         User user = new User(1L, "test", "hash", "test@example.com", Long.MAX_VALUE);
 
-        assertThrows(ArithmeticException.class, () -> user.updateBalance("INCOME", 1L));
-        assertThrows(IllegalArgumentException.class, () -> user.updateBalance("TRANSFER", 1L));
-        assertThrows(IllegalArgumentException.class, () -> user.updateBalance("INCOME", 0L));
-        assertThrows(IllegalArgumentException.class, () -> user.updateBalance("INCOME", null));
+        assertThrows(DomainEntityException.class, () -> user.updateBalance("INCOME", 1L));
+        assertThrows(DomainEntityException.class, () -> user.updateBalance("TRANSFER", 1L));
+        assertThrows(DomainEntityException.class, () -> user.updateBalance("INCOME", 0L));
+        assertThrows(DomainEntityException.class, () -> user.updateBalance("INCOME", null));
     }
 }

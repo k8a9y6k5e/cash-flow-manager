@@ -2,6 +2,7 @@ package com.krev.auth.application.service;
 
 import com.krev.auth.application.port.in.dto.*;
 import com.krev.auth.application.port.out.*;
+import com.krev.auth.application.exceptions.EmailAlreadyInUseException;
 import com.krev.auth.domain.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +26,7 @@ class UserRegisterServiceTest {
     UserRegisterService service;
 
     @Test
-    void storesHashedPasswordAndReturnsTokenForSavedUser() throws Exception {
+    void storesHashedPasswordAndReturnsTokenForSavedUser() {
         RegisterDto request = new RegisterDto("test", "test@example.com", "password123");
         User saved = new User(1L, "test", "stored", "test@example.com");
 
@@ -57,8 +58,8 @@ class UserRegisterServiceTest {
         when(repository.findByEmail(request.email()))
                 .thenReturn(new User(1L, "other", "hash", request.email()));
 
-        Exception error = assertThrows(
-                Exception.class,
+        EmailAlreadyInUseException error = assertThrows(
+                EmailAlreadyInUseException.class,
                 () -> service.execute(request)
         );
 

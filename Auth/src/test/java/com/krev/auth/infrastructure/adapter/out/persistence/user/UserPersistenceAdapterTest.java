@@ -1,5 +1,6 @@
 package com.krev.auth.infrastructure.adapter.out.persistence.user;
 
+import com.krev.auth.application.exceptions.UserNotFoundException;
 import com.krev.auth.domain.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -82,6 +83,25 @@ class UserPersistenceAdapterTest {
         when(repository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
 
         assertNull(adapter.findByEmail("missing@example.com"));
+    }
+
+    @Test
+    void throwsUserNotFoundWhenIdOrUsernameDoesNotExist() {
+        when(repository.findById(404L)).thenReturn(Optional.empty());
+        when(repository.findByUsername("missing")).thenReturn(Optional.empty());
+
+        assertThrows(UserNotFoundException.class, () -> adapter.findById(404L));
+        assertThrows(UserNotFoundException.class, () -> adapter.findByUsername("missing"));
+    }
+
+    @Test
+    void throwsUserNotFoundWhenUpdatingMissingUser() {
+        when(repository.findById(404L)).thenReturn(Optional.empty());
+
+        User missingUser = new User(404L, "test", "encoded", "test@example.com", 0L);
+
+        assertThrows(UserNotFoundException.class, () -> adapter.save(missingUser));
+        verify(repository, never()).save(any());
     }
 
     private UserJpaEntity entity(

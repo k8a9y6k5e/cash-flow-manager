@@ -1,6 +1,8 @@
 package com.krev.auth.application.service;
 
+import com.krev.auth.application.exceptions.InvalidMovementIdException;
 import com.krev.auth.application.port.out.*;
+import com.krev.auth.domain.exceptions.DomainEntityException;
 import com.krev.auth.domain.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -67,8 +69,13 @@ class UpdateUserBalanceServiceTest {
     @Test
     void rejectsMissingMovementId() {
         assertThrows(
-                IllegalArgumentException.class,
+                InvalidMovementIdException.class,
                 () -> service.execute(" ", "INCOME", 1L, 1L)
+        );
+
+        assertThrows(
+                InvalidMovementIdException.class,
+                () -> service.execute("not-a-number", "INCOME", 1L, 1L)
         );
 
         verify(processed, never()).exists(anyLong());
@@ -82,7 +89,7 @@ class UpdateUserBalanceServiceTest {
         when(users.findById(1L)).thenReturn(user);
 
         assertThrows(
-                IllegalArgumentException.class,
+                DomainEntityException.class,
                 () -> service.execute("1", "TRANSFER", 10L, 1L)
         );
 

@@ -2,6 +2,7 @@ package com.krev.auth.application.service;
 
 import com.krev.auth.application.port.in.dto.*;
 import com.krev.auth.application.port.out.*;
+import com.krev.auth.application.exceptions.InvalidCredentialsException;
 import com.krev.auth.domain.entity.User;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -55,17 +56,30 @@ class UserLoginServiceTest {
     void rejectsInvalidPasswordAndMissingLoginIdentifier() {
         when(repository.findByEmail("test@example.com")).thenReturn(user());
 
-        assertEquals(
-                "Invalid password",
-                assertThrows(
-                        RuntimeException.class,
-                        () -> service.execute(new LoginDto("test@example.com", null, "wrong-pass"))
-                ).getMessage()
+        assertThrows(
+                InvalidCredentialsException.class,
+                () -> service.execute(new LoginDto("test@example.com", null, "wrong-pass"))
         );
 
         assertThrows(
-                RuntimeException.class,
+                InvalidCredentialsException.class,
                 () -> service.execute(new LoginDto(null, " ", "password123"))
+        );
+
+        verify(tokenGenerator, never()).generateToken(any());
+    }
+
+    @Test
+    void rejectsUnknownEmailAndUsernameWithTheSameCredentialsError() {
+        when(repository.findByEmail("missing@example.com")).thenReturn(null);
+
+        assertThrows(
+                InvalidCredentialsException.class,
+                () -> service.execute(new LoginDto("missing@example.com", null, "password123"))
+        );
+        assertThrows(
+                InvalidCredentialsException.class,
+                () -> service.execute(new LoginDto(null, "missing", "password123"))
         );
 
         verify(tokenGenerator, never()).generateToken(any());
