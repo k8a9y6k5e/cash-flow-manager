@@ -1,5 +1,7 @@
 package com.krev.finances.application.usecase;
 
+import com.krev.finances.application.exceptions.InvalidMovementPeriodException;
+import com.krev.finances.application.exceptions.NoMovementsFoundException;
 import com.krev.finances.application.dto.GetMovementPerMonthDto;
 import com.krev.finances.application.port.out.MovementRepositoryPort;
 import com.krev.finances.domain.entity.Movement;
@@ -94,7 +96,25 @@ class GetMovementPerMonthServiceTest {
         )
                 .thenReturn(List.of());
 
-        assertThrows(RuntimeException.class,
-                () -> service.execute(new GetMovementPerMonthDto(1, 2026, 1L)));
+        NoMovementsFoundException exception = assertThrows(
+                NoMovementsFoundException.class,
+                () -> service.execute(new GetMovementPerMonthDto(1, 2026, 1L))
+        );
+
+        assertEquals("No movements found for the requested period", exception.getMessage());
+    }
+
+    @Test
+    void rejectsInvalidMovementPeriodsBeforeQueryingRepository() {
+        assertThrows(InvalidMovementPeriodException.class,
+                () -> service.execute(new GetMovementPerMonthDto(null, 2026, 1L)));
+        assertThrows(InvalidMovementPeriodException.class,
+                () -> service.execute(new GetMovementPerMonthDto(0, 2026, 1L)));
+        assertThrows(InvalidMovementPeriodException.class,
+                () -> service.execute(new GetMovementPerMonthDto(13, 2026, 1L)));
+        assertThrows(InvalidMovementPeriodException.class,
+                () -> service.execute(new GetMovementPerMonthDto(1, 1_000_000_000, 1L)));
+
+        org.mockito.Mockito.verifyNoInteractions(repository);
     }
 }
