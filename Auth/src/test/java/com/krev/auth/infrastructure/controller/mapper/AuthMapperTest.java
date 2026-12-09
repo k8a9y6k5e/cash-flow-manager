@@ -21,8 +21,9 @@ class AuthMapperTest {
 
         assertEquals(
                 "jwt",
-                mapper.toController(new RegisterReturnDto("jwt")).token()
+                mapper.toController(new RegisterReturnDto("jwt", "refresh")).token()
         );
+        assertEquals("refresh", mapper.toController(new RegisterReturnDto("jwt", "refresh")).refreshToken());
     }
 
     @Test
@@ -36,7 +37,8 @@ class AuthMapperTest {
 
         assertEquals(
                 "jwt",
-                mapper.toController(new LoginReturnDto("jwt")).token()
+                mapper.toController(new LoginReturnDto("jwt", "refresh")).token()
         );
+        assertEquals("refresh", mapper.toController(new LoginReturnDto("jwt", "refresh")).refreshToken());
     }
 }

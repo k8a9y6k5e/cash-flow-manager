@@ -38,7 +38,8 @@ public class UserLoginService implements UserLoginUseCase {
         }
 
         return new LoginReturnDto(
-                tokenGenerator.generateToken(user.getId())
+                tokenGenerator.generateToken(user.getId()),
+                tokenGenerator.generateRefreshToken(user.getId())
         );
     }
 

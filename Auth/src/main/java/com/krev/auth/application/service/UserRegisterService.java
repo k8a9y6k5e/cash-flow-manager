@@ -37,9 +37,10 @@ public class  UserRegisterService implements UserRegisterUseCase {
 
         User user = userRepository.save(createUserValue(body, password));
 
-        String token = tokenGenerator.generateToken(user.getId());
-
-        return new RegisterReturnDto(token);
+        return new RegisterReturnDto(
+                tokenGenerator.generateToken(user.getId()),
+                tokenGenerator.generateRefreshToken(user.getId())
+        );
     }
 
     private User createUserValue(RegisterDto body, String password) {
