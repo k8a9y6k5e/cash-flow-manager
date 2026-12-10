@@ -3,6 +3,7 @@ package com.krev.auth.infrastructure.controller;
 import com.krev.auth.application.exceptions.ApplicationException;
 import com.krev.auth.application.exceptions.EmailAlreadyInUseException;
 import com.krev.auth.application.exceptions.InvalidCredentialsException;
+import com.krev.auth.application.exceptions.InvalidRefreshTokenException;
 import com.krev.auth.application.exceptions.UserNotFoundException;
 import com.krev.auth.domain.exceptions.DomainException;
 import com.krev.auth.infrastructure.controller.dto.ApiErrorResponse;
@@ -21,6 +22,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidCredentials(InvalidCredentialsException exception) {
+        return response(HttpStatus.UNAUTHORIZED, exception.getMessage());
+    }
+
+    @ExceptionHandler(InvalidRefreshTokenException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidRefreshToken(InvalidRefreshTokenException exception) {
         return response(HttpStatus.UNAUTHORIZED, exception.getMessage());
     }
 
