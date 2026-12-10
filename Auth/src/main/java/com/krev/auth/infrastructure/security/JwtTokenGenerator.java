@@ -31,6 +31,25 @@ public class JwtTokenGenerator implements TokenGeneratorUseCase {
         return generateToken(userId, "refresh", 7, ChronoUnit.DAYS);
     }
 
+    @Override
+    public Long getUserIdFromRefreshToken(String refreshToken) {
+        try {
+            var claims = Jwts.parser()
+                    .verifyWith(publicKey)
+                    .build()
+                    .parseSignedClaims(refreshToken)
+                    .getPayload();
+
+            if (!"refresh".equals(claims.get("token_type", String.class))) {
+                throw new InvalidRefreshTokenException();
+            }
+
+            return Long.valueOf(claims.getSubject());
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException exception) {
+            throw new InvalidRefreshTokenException(exception);
+        }
+    }
+
     private String generateToken(Long userId, String tokenType, long expiration, ChronoUnit unit) {
         Instant expirationTime = Instant.now().plus(expiration, unit);
         return Jwts.builder()
