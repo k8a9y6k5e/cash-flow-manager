@@ -6,6 +6,7 @@ import com.krev.auth.application.port.in.UserRegisterUseCase;
 import com.krev.auth.application.port.in.dto.*;
 import com.krev.auth.application.exceptions.EmailAlreadyInUseException;
 import com.krev.auth.application.exceptions.InvalidCredentialsException;
+import com.krev.auth.application.exceptions.InvalidRefreshTokenException;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
@@ -125,5 +126,41 @@ class AuthControllerTest {
                         .content("{\"username\":\"test\",\"password\":\"password123\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Invalid credentials"));
+    }
+
+    @Test
+    void refreshesTokenPairFromRefreshToken() throws Exception {
+        when(refresh.execute("valid-refresh"))
+                .thenReturn(new TokenPairDto("new-access", "valid-refresh"));
+
+        mvc.perform(post("/auth/refresh")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"valid-refresh\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.token").value("new-access"))
+                .andExpect(jsonPath("$.refreshToken").value("valid-refresh"));
+
+        verify(refresh).execute("valid-refresh");
+    }
+
+    @Test
+    void rejectsBlankRefreshTokenWithoutCallingUseCase() throws Exception {
+        mvc.perform(post("/auth/refresh")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"refreshToken\":\" \"}"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(refresh);
+    }
+
+    @Test
+    void mapsInvalidRefreshTokenToUnauthorizedResponse() throws Exception {
+        when(refresh.execute("invalid")).thenThrow(new InvalidRefreshTokenException());
+
+        mvc.perform(post("/auth/refresh")
+                        .contentType(APPLICATION_JSON)
+                        .content("{\"refreshToken\":\"invalid\"}"))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.message").value("Invalid refresh token"));
     }
 }
