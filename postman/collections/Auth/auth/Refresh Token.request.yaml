@@ -1,0 +1,13 @@
+$kind: http-request
+name: Refresh Token
+url: '{{auth_base_url}}/auth/refresh'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "refreshToken": "<refresh_token_returned_by_login>"
+    }
+order: 3000
