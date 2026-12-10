@@ -89,10 +89,17 @@ class AuthEndToEndTest {
         String refreshToken = objectMapper.readTree(login.body()).path("refreshToken").asText();
         assertThat(refreshToken).isNotBlank();
 
+        HttpResponse<String> refresh = post("/auth/refresh", Map.of("refreshToken", refreshToken));
+        assertThat(refresh.statusCode()).isEqualTo(200);
+        JsonNode refreshedTokens = objectMapper.readTree(refresh.body());
+        assertThat(refreshedTokens.path("token").asText()).isNotBlank();
+        assertThat(refreshedTokens.path("refreshToken").asText()).isEqualTo(refreshToken);
+        String refreshedAccessToken = refreshedTokens.path("token").asText();
+
         HttpResponse<String> unauthorized = getProfile(null);
         assertThat(unauthorized.statusCode()).isEqualTo(401);
 
-        HttpResponse<String> initialProfile = getProfile(loginToken);
+        HttpResponse<String> initialProfile = getProfile(refreshedAccessToken);
         assertThat(initialProfile.statusCode()).isEqualTo(200);
         JsonNode profile = objectMapper.readTree(initialProfile.body());
         assertThat(profile.path("email").asText()).isEqualTo(EMAIL);
