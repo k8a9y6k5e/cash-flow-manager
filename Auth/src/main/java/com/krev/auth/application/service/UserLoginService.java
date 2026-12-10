@@ -2,7 +2,7 @@ package com.krev.auth.application.service;
 
 import com.krev.auth.application.port.in.UserLoginUseCase;
 import com.krev.auth.application.port.in.dto.LoginDto;
-import com.krev.auth.application.port.in.dto.LoginReturnDto;
+import com.krev.auth.application.port.in.dto.TokenPairDto;
 import com.krev.auth.application.exceptions.InvalidCredentialsException;
 import com.krev.auth.application.exceptions.UserNotFoundException;
 import com.krev.auth.application.port.out.TokenGeneratorUseCase;
@@ -30,14 +30,14 @@ public class UserLoginService implements UserLoginUseCase {
     }
 
     @Override
-    public LoginReturnDto execute(LoginDto body) {
+    public TokenPairDto execute(LoginDto body) {
         User user = findUser(body.username(), body.email());
 
         if(body.password() == null || !passwordEncoder.matches(body.password(), user.getPassword())){
             throw new InvalidCredentialsException();
         }
 
-        return new LoginReturnDto(
+        return new TokenPairDto(
                 tokenGenerator.generateToken(user.getId()),
                 tokenGenerator.generateRefreshToken(user.getId())
         );

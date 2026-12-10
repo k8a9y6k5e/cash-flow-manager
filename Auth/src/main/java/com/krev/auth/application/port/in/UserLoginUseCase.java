@@ -1,8 +1,8 @@
 package com.krev.auth.application.port.in;
 
 import com.krev.auth.application.port.in.dto.LoginDto;
-import com.krev.auth.application.port.in.dto.LoginReturnDto;
+import com.krev.auth.application.port.in.dto.TokenPairDto;
 
 public interface UserLoginUseCase {
-    public LoginReturnDto execute(LoginDto body);
+    public TokenPairDto execute(LoginDto body);
 }

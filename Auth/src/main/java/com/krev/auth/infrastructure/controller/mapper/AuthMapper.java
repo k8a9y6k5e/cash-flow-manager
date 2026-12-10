@@ -1,14 +1,11 @@
 package com.krev.auth.infrastructure.controller.mapper;
 
 import com.krev.auth.application.port.in.dto.LoginDto;
-import com.krev.auth.application.port.in.dto.LoginReturnDto;
+import com.krev.auth.application.port.in.dto.TokenPairDto;
 import com.krev.auth.application.port.in.dto.RegisterDto;
-import com.krev.auth.application.port.in.dto.RegisterReturnDto;
-import com.krev.auth.domain.entity.User;
 import com.krev.auth.infrastructure.controller.dto.LoginUserRequest;
-import com.krev.auth.infrastructure.controller.dto.LoginUserResponse;
 import com.krev.auth.infrastructure.controller.dto.RegisterUserRequest;
-import com.krev.auth.infrastructure.controller.dto.RegisterUserResponse;
+import com.krev.auth.infrastructure.controller.dto.TokenPairResponse;
 
 public class AuthMapper {
     public RegisterDto toApplication(RegisterUserRequest request) {
@@ -16,12 +13,6 @@ public class AuthMapper {
                 request.username(),
                 request.email(),
                 request.password()
-        );
-    }
-
-    public RegisterUserResponse toController(RegisterReturnDto body) {
-        return new RegisterUserResponse(
-                body.token()
         );
     }
 
@@ -33,9 +24,10 @@ public class AuthMapper {
         );
     }
 
-    public LoginUserResponse toController(LoginReturnDto body) {
-        return new LoginUserResponse(
-                body.token()
+    public TokenPairResponse toController(TokenPairDto body) {
+        return new TokenPairResponse(
+                body.token(),
+                body.refreshToken()
         );
     }
 }

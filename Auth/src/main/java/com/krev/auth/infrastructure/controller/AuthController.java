@@ -5,9 +5,8 @@ import com.krev.auth.application.port.in.UserRegisterUseCase;
 import com.krev.auth.application.port.in.dto.LoginDto;
 import com.krev.auth.application.port.in.dto.RegisterDto;
 import com.krev.auth.infrastructure.controller.dto.LoginUserRequest;
-import com.krev.auth.infrastructure.controller.dto.LoginUserResponse;
 import com.krev.auth.infrastructure.controller.dto.RegisterUserRequest;
-import com.krev.auth.infrastructure.controller.dto.RegisterUserResponse;
+import com.krev.auth.infrastructure.controller.dto.TokenPairResponse;
 import com.krev.auth.infrastructure.controller.mapper.AuthMapper;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,14 +33,14 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public RegisterUserResponse register(@RequestBody @Valid RegisterUserRequest registerUserRequest) {
+    public TokenPairResponse register(@RequestBody @Valid RegisterUserRequest registerUserRequest) {
         RegisterDto body = authMapper.toApplication(registerUserRequest);
 
         return authMapper.toController(userRegisterUseCase.execute(body));
     }
 
     @PostMapping("/login")
-    public LoginUserResponse login(@RequestBody @Valid LoginUserRequest loginUserRequest) {
+    public TokenPairResponse login(@RequestBody @Valid LoginUserRequest loginUserRequest) {
         LoginDto body = authMapper.toApplication(loginUserRequest);
 
         return authMapper.toController(userLoginUseCase.execute(body));
