@@ -21,8 +21,7 @@ public class AuthMapper {
 
     public RegisterUserResponse toController(RegisterReturnDto body) {
         return new RegisterUserResponse(
-                body.token(),
-                body.refreshToken()
+                body.token()
         );
     }
 
@@ -36,8 +35,7 @@ public class AuthMapper {
 
     public LoginUserResponse toController(LoginReturnDto body) {
         return new LoginUserResponse(
-                body.token(),
-                body.refreshToken()
+                body.token()
         );
     }
 }
