@@ -33,8 +33,9 @@ class UserRegisterServiceTest {
         when(repository.findByEmail(request.email())).thenReturn(null);
         when(repository.save(any(User.class))).thenReturn(saved);
         when(tokenGenerator.generateToken(1L)).thenReturn("jwt");
+        when(tokenGenerator.generateRefreshToken(1L)).thenReturn("refresh");
 
-        RegisterReturnDto result = service.execute(request);
+        TokenPairDto result = service.execute(request);
 
         ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
         verify(repository).save(captor.capture());
@@ -47,8 +48,10 @@ class UserRegisterServiceTest {
         assertEquals("test", captor.getValue().getUsername());
         assertEquals("test@example.com", captor.getValue().getEmail());
         assertEquals("jwt", result.token());
+        assertEquals("refresh", result.refreshToken());
 
         verify(tokenGenerator).generateToken(1L);
+        verify(tokenGenerator).generateRefreshToken(1L);
     }
 
     @Test
@@ -66,5 +69,6 @@ class UserRegisterServiceTest {
         assertEquals("Email already used", error.getMessage());
         verify(repository, never()).save(any());
         verify(tokenGenerator, never()).generateToken(any());
+        verify(tokenGenerator, never()).generateRefreshToken(any());
     }
 }

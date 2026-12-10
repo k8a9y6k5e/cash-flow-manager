@@ -77,6 +77,7 @@ class AuthEndToEndTest {
 
         assertThat(registration.statusCode()).isEqualTo(200);
         assertThat(objectMapper.readTree(registration.body()).path("token").asText()).isNotBlank();
+        assertThat(objectMapper.readTree(registration.body()).path("refreshToken").asText()).isNotBlank();
 
         HttpResponse<String> login = post(
                 "/auth/login", Map.of("username", "e2e-user", "email", EMAIL, "password", PASSWORD)
@@ -85,6 +86,8 @@ class AuthEndToEndTest {
         assertThat(login.statusCode()).isEqualTo(200);
         String loginToken = objectMapper.readTree(login.body()).path("token").asText();
         assertThat(loginToken).isNotBlank();
+        String refreshToken = objectMapper.readTree(login.body()).path("refreshToken").asText();
+        assertThat(refreshToken).isNotBlank();
 
         HttpResponse<String> unauthorized = getProfile(null);
         assertThat(unauthorized.statusCode()).isEqualTo(401);
@@ -95,7 +98,7 @@ class AuthEndToEndTest {
         assertThat(profile.path("email").asText()).isEqualTo(EMAIL);
         assertThat(profile.path("balance").asLong()).isZero();
 
-        long userId = Long.parseLong(jwtDecoder.decode(loginToken).getSubject());
+        long userId = Long.parseLong(jwtDecoder.decode(refreshedAccessToken).getSubject());
 
         Properties producerProperties = new Properties();
         producerProperties.put(ProducerConfig.BOOTSTRAP_SERVERS_CONFIG, embeddedKafkaBroker.getBrokersAsString());
@@ -116,7 +119,7 @@ class AuthEndToEndTest {
         }
 
         await().atMost(Duration.ofSeconds(10)).untilAsserted(() -> {
-            HttpResponse<String> profileResponse = getProfile(loginToken);
+            HttpResponse<String> profileResponse = getProfile(refreshedAccessToken);
             assertThat(profileResponse.statusCode()).isEqualTo(200);
             assertThat(objectMapper.readTree(profileResponse.body()).path("balance").asLong()).isEqualTo(75L);
         });

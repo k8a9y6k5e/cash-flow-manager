@@ -1,5 +1,6 @@
 package com.krev.auth.infrastructure.controller;
 
+import com.krev.auth.application.port.in.RefreshTokenUseCase;
 import com.krev.auth.application.port.in.UserLoginUseCase;
 import com.krev.auth.application.port.in.UserRegisterUseCase;
 import com.krev.auth.application.port.in.dto.*;
@@ -22,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 class AuthControllerTest {
     @Mock UserRegisterUseCase register;
     @Mock UserLoginUseCase login;
+    @Mock RefreshTokenUseCase refresh;
 
     private MockMvc mvc;
     private ObjectMapper json;
@@ -31,7 +33,7 @@ class AuthControllerTest {
         validator = new LocalValidatorFactoryBean();
         validator.afterPropertiesSet();
         json=new ObjectMapper();
-        mvc = MockMvcBuilders.standaloneSetup(new AuthController(register,login))
+        mvc = MockMvcBuilders.standaloneSetup(new AuthController(register, login, refresh))
                 .setValidator(validator)
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -51,7 +53,7 @@ class AuthControllerTest {
         );
 
         when(register.execute(dto))
-                .thenReturn(new RegisterReturnDto("register-token"));
+                .thenReturn(new TokenPairDto("register-token", "register-refresh"));
 
         mvc.perform(
             post("/auth/register")
@@ -89,7 +91,7 @@ class AuthControllerTest {
         );
 
         when(login.execute(dto))
-                .thenReturn(new LoginReturnDto("login-token"));
+                .thenReturn(new TokenPairDto("login-token", "login-refresh"));
 
         mvc.perform(post("/auth/login")
                 .contentType(APPLICATION_JSON)

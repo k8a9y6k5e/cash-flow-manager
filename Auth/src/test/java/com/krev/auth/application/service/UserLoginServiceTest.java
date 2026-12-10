@@ -29,25 +29,26 @@ class UserLoginServiceTest {
     void authenticatesByEmailAndReturnsToken() {
         when(repository.findByEmail("test@example.com")).thenReturn(user());
         when(tokenGenerator.generateToken(1L)).thenReturn("jwt");
+        when(tokenGenerator.generateRefreshToken(1L)).thenReturn("refresh");
 
-        assertEquals(
-                "jwt",
-                service.execute(new LoginDto("test@example.com", null, "password123")).token()
-        );
+        var result = service.execute(new LoginDto("test@example.com", null, "password123"));
+        assertEquals("jwt", result.token());
+        assertEquals("refresh", result.refreshToken());
 
         verify(repository, never()).findByUsername(anyString());
         verify(tokenGenerator).generateToken(1L);
+        verify(tokenGenerator).generateRefreshToken(1L);
     }
 
     @Test
     void authenticatesByUsernameWhenEmailIsAbsent() {
         when(repository.findByUsername("test")).thenReturn(user());
         when(tokenGenerator.generateToken(1L)).thenReturn("jwt");
+        when(tokenGenerator.generateRefreshToken(1L)).thenReturn("refresh");
 
-        assertEquals(
-                "jwt",
-                service.execute(new LoginDto(null, "test", "password123")).token()
-        );
+        var result = service.execute(new LoginDto(null, "test", "password123"));
+        assertEquals("jwt", result.token());
+        assertEquals("refresh", result.refreshToken());
 
         verify(repository).findByUsername("test");
     }
