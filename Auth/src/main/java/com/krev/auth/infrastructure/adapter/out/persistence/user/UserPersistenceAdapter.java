@@ -41,6 +41,13 @@ public class UserPersistenceAdapter implements UserRepositoryAdapter {
         );
     }
 
+    @Override
+    public User findByGoogleSubject(String googleSubject) {
+        return this.toDomain(
+                userJpaRepository.findByGoogleSubject(googleSubject).orElse(null)
+        );
+    }
+
     private UserJpaEntity toEntity(User user){
         UserJpaEntity entity = user.getId() == null
                 ? new UserJpaEntity()
@@ -51,6 +58,7 @@ public class UserPersistenceAdapter implements UserRepositoryAdapter {
         entity.setPassword(user.getPassword());
         entity.setEmail(user.getEmail());
         entity.setBalance(user.getBalance());
+        entity.setGoogleSubject(user.getGoogleSubject());
 
         return entity;
     }
@@ -61,7 +69,8 @@ public class UserPersistenceAdapter implements UserRepositoryAdapter {
                 entity.getUsername(),
                 entity.getPassword(),
                 entity.getEmail(),
-                entity.getBalance()
+                entity.getBalance(),
+                entity.getGoogleSubject()
         ) : null;
     }
 }
