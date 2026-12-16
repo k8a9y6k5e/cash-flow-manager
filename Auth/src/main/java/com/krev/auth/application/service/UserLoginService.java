@@ -33,7 +33,9 @@ public class UserLoginService implements UserLoginUseCase {
     public TokenPairDto execute(LoginDto body) {
         User user = findUser(body.username(), body.email());
 
-        if(body.password() == null || !passwordEncoder.matches(body.password(), user.getPassword())){
+        if (body.password() == null
+                || user.getPassword() == null
+                || !passwordEncoder.matches(body.password(), user.getPassword())) {
             throw new InvalidCredentialsException();
         }
 
