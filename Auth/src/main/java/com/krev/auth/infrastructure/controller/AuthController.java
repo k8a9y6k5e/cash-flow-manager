@@ -11,10 +11,15 @@ import com.krev.auth.infrastructure.controller.dto.RefreshTokenRequest;
 import com.krev.auth.infrastructure.controller.dto.TokenPairResponse;
 import com.krev.auth.infrastructure.controller.mapper.AuthMapper;
 import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.net.URI;
 
 @RestController
 @RequestMapping("/auth")
@@ -35,6 +40,13 @@ public class AuthController {
         this.authMapper = new AuthMapper();
         this.userLoginUseCase = userLoginUseCase;
         this.refreshTokenUseCase = refreshTokenUseCase;
+    }
+
+    @GetMapping("/google")
+    public ResponseEntity<Void> startGoogleLogin() {
+        return ResponseEntity.status(HttpStatus.FOUND)
+                .location(URI.create("/oauth2/authorization/google"))
+                .build();
     }
 
     @PostMapping("/register")
