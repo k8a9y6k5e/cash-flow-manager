@@ -71,6 +71,19 @@ class UserLoginServiceTest {
     }
 
     @Test
+    void rejectsPasswordLoginForPasswordlessGoogleAccount() {
+        when(repository.findByEmail("test@example.com"))
+                .thenReturn(new User(1L, "test", null, "test@example.com", 0L, "google-sub"));
+
+        assertThrows(
+                InvalidCredentialsException.class,
+                () -> service.execute(new LoginDto("test@example.com", null, "password123"))
+        );
+
+        verifyNoInteractions(tokenGenerator);
+    }
+
+    @Test
     void rejectsUnknownEmailAndUsernameWithTheSameCredentialsError() {
         when(repository.findByEmail("missing@example.com")).thenReturn(null);
 
