@@ -33,6 +33,23 @@ class UserTest {
     }
 
     @Test
+    void allowsPasswordlessUserWithGoogleIdentity() {
+        User user = new User(1L, "test", null, "test@example.com", null, "google-sub");
+
+        assertNull(user.getPassword());
+        assertEquals("google-sub", user.getGoogleSubject());
+        assertEquals(0L, user.getBalance());
+    }
+
+    @Test
+    void rejectsPasswordlessUserWithoutGoogleIdentity() {
+        assertThrows(
+                DomainEntityException.class,
+                () -> new User(1L, "test", null, "test@example.com", 0L, null)
+        );
+    }
+
+    @Test
     void appliesIncomeAndExpense() {
         User user = new User(1L, "test", "hash", "test@example.com", 100L);
 

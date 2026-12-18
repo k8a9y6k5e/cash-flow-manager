@@ -1,0 +1,5 @@
+$kind: http-request
+name: Google Login
+url: '{{auth_base_url}}/auth/google'
+method: GET
+order: 4000

@@ -7,4 +7,5 @@ public interface UserRepositoryAdapter {
     User findById(Long id);
     User findByEmail(String email);
     User findByUsername(String username);
+    User findByGoogleSubject(String googleSubject);
 }

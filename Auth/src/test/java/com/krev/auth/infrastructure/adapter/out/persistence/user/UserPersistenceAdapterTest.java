@@ -79,6 +79,21 @@ class UserPersistenceAdapterTest {
     }
 
     @Test
+    void savesAndFindsGoogleIdentity() {
+        User googleUser = new User(1L, "test", null, "test@example.com", 0L, "google-sub");
+        UserJpaEntity existingEntity = entity(1L, "test", null, "test@example.com", 0L);
+        existingEntity.setGoogleSubject("google-sub");
+        when(repository.findById(1L)).thenReturn(Optional.of(existingEntity));
+        when(repository.save(existingEntity)).thenReturn(existingEntity);
+        when(repository.findByGoogleSubject("google-sub")).thenReturn(Optional.of(existingEntity));
+
+        adapter.save(googleUser);
+
+        assertEquals("google-sub", existingEntity.getGoogleSubject());
+        assertEquals("google-sub", adapter.findByGoogleSubject("google-sub").getGoogleSubject());
+    }
+
+    @Test
     void returnsNullWhenEmailNotFound() {
         when(repository.findByEmail("missing@example.com")).thenReturn(Optional.empty());
 

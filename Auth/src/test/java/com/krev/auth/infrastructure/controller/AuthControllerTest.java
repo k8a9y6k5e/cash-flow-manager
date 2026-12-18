@@ -16,6 +16,7 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 import static org.mockito.Mockito.*;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -102,6 +103,13 @@ class AuthControllerTest {
                         .value("login-token"));
 
         verify(login).execute(dto);
+    }
+
+    @Test
+    void redirectsGoogleLoginToSpringOAuthAuthorizationEndpoint() throws Exception {
+        mvc.perform(get("/auth/google"))
+                .andExpect(status().isFound())
+                .andExpect(header().string("Location", "/oauth2/authorization/google"));
     }
 
     @Test

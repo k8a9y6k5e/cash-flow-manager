@@ -20,11 +20,14 @@ public class UserJpaEntity {
     @Column(unique = true, name = "email", nullable = false)
     private String email;
 
-    @Column(name = "password", nullable = false)
+    @Column(name = "password")
     private String password;
 
     @Column(name = "username", nullable = false)
     private String username;
+
+    @Column(name = "google_subject", unique = true)
+    private String googleSubject;
 
     @Column(name = "balance", nullable = false)
     private Long balance = 0L;
