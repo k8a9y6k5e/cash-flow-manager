@@ -4,10 +4,13 @@ import com.krev.finances.domain.exceptions.DomainEntityException;
 import com.krev.finances.domain.valueobject.MovementType;
 import lombok.Getter;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
 @Getter
-public class Movement {
+public class Movement implements Serializable {
+    private static final long serialVersionUID = 1L;
+
     private Long id;
 
     private MovementType type;
