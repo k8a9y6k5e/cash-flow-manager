@@ -40,6 +40,16 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_NUM_PARTITIONS: 3
 
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
   finances:
     build:
       context: ./Finances
@@ -52,8 +62,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
       JWT_SECRET_PUBLIC: ${JWT_SECRET_PUBLIC}
       SPRING_KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_SERVER}
+      SPRING_DATA_REDIS_HOST: redis
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   auth:
