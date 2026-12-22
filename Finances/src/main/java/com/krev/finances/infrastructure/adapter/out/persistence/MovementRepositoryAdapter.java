@@ -2,6 +2,8 @@ package com.krev.finances.infrastructure.adapter.out.persistence;
 
 import com.krev.finances.domain.entity.Movement;
 import com.krev.finances.application.port.out.MovementRepositoryPort;
+import com.krev.finances.infrastructure.configuration.MovementCacheVersion;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -11,9 +13,14 @@ import java.util.List;
 @Repository
 public class MovementRepositoryAdapter implements MovementRepositoryPort {
     private final MovementJpaRepository repository;
+    private final MovementCacheVersion cacheVersion;
 
-    public MovementRepositoryAdapter(MovementJpaRepository repository) {
+    public MovementRepositoryAdapter(
+            MovementJpaRepository repository,
+            MovementCacheVersion cacheVersion
+    ) {
         this.repository = repository;
+        this.cacheVersion = cacheVersion;
     }
 
     private MovementEntity toEntity(Movement domain) {
@@ -66,10 +73,13 @@ public class MovementRepositoryAdapter implements MovementRepositoryPort {
 
     @Override
     public Movement save(Movement movement) {
-        return toDomain(repository.save(toEntity(movement)));
+        Movement savedMovement = toDomain(repository.save(toEntity(movement)));
+        cacheVersion.invalidate(savedMovement.getUserId());
+        return savedMovement;
     }
 
     @Override
+    @Cacheable(cacheNames = "movementByPeriod", keyGenerator = "movementCacheKeyGenerator")
     public List<Movement> findByDateBetween(LocalDate initialDate, LocalDate finalDate, Long userId) {
         return toListedDomain(repository.findByDateBetweenAndUserId(initialDate, finalDate, userId));
     }
