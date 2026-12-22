@@ -5,10 +5,12 @@ import com.krev.finances.domain.valueobject.MovementType;
 import com.krev.finances.infrastructure.adapter.out.persistence.MovementEntity;
 import com.krev.finances.infrastructure.adapter.out.persistence.MovementJpaRepository;
 import com.krev.finances.infrastructure.adapter.out.persistence.MovementRepositoryAdapter;
+import com.krev.finances.infrastructure.configuration.MovementCacheVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
+import org.mockito.InOrder;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -17,6 +19,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -24,6 +27,10 @@ import static org.mockito.Mockito.when;
 class MovementRepositoryAdapterTest {
     @Mock
     private MovementJpaRepository repository;
+
+    @Mock
+    private MovementCacheVersion cacheVersion;
+
     @InjectMocks
     private MovementRepositoryAdapter adapter;
 
@@ -39,7 +46,9 @@ class MovementRepositoryAdapterTest {
 
         ArgumentCaptor<MovementEntity> captor = ArgumentCaptor.forClass(MovementEntity.class);
 
-        verify(repository).save(captor.capture());
+        InOrder order = inOrder(repository, cacheVersion);
+        order.verify(repository).save(captor.capture());
+        order.verify(cacheVersion).invalidate(1L);
         assertEquals(MovementType.INCOME, captor.getValue().getType());
         assertEquals(120L, captor.getValue().getAmount());
         assertEquals(date, captor.getValue().getDate());

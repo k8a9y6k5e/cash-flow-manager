@@ -1,6 +1,10 @@
 package com.krev.finances.e2e;
 
 import com.krev.finances.application.event.MovementConfirmatedRequestedEvent;
+import com.krev.finances.application.port.out.MovementRepositoryPort;
+import com.krev.finances.domain.entity.Movement;
+import com.krev.finances.domain.valueobject.MovementType;
+import com.krev.finances.infrastructure.configuration.MovementCacheKeyGenerator;
 import com.krev.finances.infrastructure.grpc.CreateMovementRequest;
 import com.krev.finances.infrastructure.grpc.CreateMovementResponse;
 import com.krev.finances.infrastructure.grpc.GetMovementsByMonthRequest;
@@ -23,12 +27,16 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cache.CacheManager;
+import org.springframework.data.redis.core.StringRedisTemplate;
+import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.kafka.test.EmbeddedKafkaBroker;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.kafka.test.utils.KafkaTestUtils;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import java.security.KeyPair;
@@ -41,11 +49,15 @@ import java.time.LocalDate;
 import java.util.Base64;
 import java.util.Date;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
-@SpringBootTest
+@SpringBootTest(properties = "spring.cache.type=simple")
 @EmbeddedKafka(
         partitions = 1,
         topics = "movement.confirmation",
@@ -58,6 +70,22 @@ class FinancesEndToEndTest {
 
     @Autowired
     private EmbeddedKafkaBroker embeddedKafkaBroker;
+
+    @Autowired
+    private CacheManager cacheManager;
+
+    @Autowired
+    private MovementRepositoryPort movementRepository;
+
+    @Autowired
+    private MovementCacheKeyGenerator movementCacheKeyGenerator;
+
+    @MockitoBean
+    private StringRedisTemplate redisTemplate;
+
+    private final Map<String, Long> cacheVersions = new ConcurrentHashMap<>();
+
+    private ValueOperations<String, String> redisValues;
 
     private static final int GRPC_PORT = availablePort();
 
@@ -78,6 +106,17 @@ class FinancesEndToEndTest {
 
     @BeforeEach
     void connectToGrpcServer() {
+        cacheVersions.clear();
+        redisValues = mock(ValueOperations.class);
+        when(redisTemplate.opsForValue()).thenReturn(redisValues);
+        when(redisValues.get(anyString())).thenAnswer(invocation -> {
+            Long version = cacheVersions.get(invocation.getArgument(0));
+            return version == null ? null : version.toString();
+        });
+        when(redisValues.increment(anyString())).thenAnswer(invocation ->
+                cacheVersions.merge(invocation.getArgument(0), 1L, Long::sum)
+        );
+
         channel = ManagedChannelBuilder.forAddress("localhost", GRPC_PORT)
                 .usePlaintext()
                 .build();
@@ -124,6 +163,43 @@ class FinancesEndToEndTest {
             assertThat(movements.getMovementsList()).hasSize(1);
             assertThat(movements.getMovements(0).getId()).isEqualTo(created.getId());
             assertThat(movements.getMovements(0).getUserId()).isEqualTo(USER_ID);
+            LocalDate movementDate = LocalDate.parse(created.getDate());
+            LocalDate initialDate = movementDate.withDayOfMonth(1);
+            LocalDate finalDate = movementDate.withDayOfMonth(movementDate.lengthOfMonth());
+            var monthlyCache = cacheManager.getCache("movementByPeriod");
+            assertThat(monthlyCache).isNotNull();
+            String userCacheKey = (String) movementCacheKeyGenerator.generate(
+                    null, null, initialDate, finalDate, USER_ID
+            );
+            assertThat(monthlyCache.get(userCacheKey)).isNotNull();
+
+            long otherUserId = USER_ID + 1;
+            movementRepository.findByDateBetween(initialDate, finalDate, otherUserId);
+            String otherUserCacheKey = (String) movementCacheKeyGenerator.generate(
+                    null, null, initialDate, finalDate, otherUserId
+            );
+            assertThat(monthlyCache.get(otherUserCacheKey)).isNotNull();
+
+            movementRepository.save(new Movement(
+                    MovementType.EXPENSE,
+                    100L,
+                    movementDate,
+                    "cache invalidation",
+                    USER_ID
+            ));
+
+            String updatedUserCacheKey = (String) movementCacheKeyGenerator.generate(
+                    null, null, initialDate, finalDate, USER_ID
+            );
+            assertThat(updatedUserCacheKey).isNotEqualTo(userCacheKey);
+            assertThat(monthlyCache.get(otherUserCacheKey)).isNotNull();
+            GetMovementsByMonthResponse refreshedMovements = authenticatedStub.getMovementsByMonth(
+                    GetMovementsByMonthRequest.newBuilder()
+                            .setMonth(movementDate.getMonthValue())
+                            .setYear(movementDate.getYear())
+                            .build()
+            );
+            assertThat(refreshedMovements.getMovementsList()).hasSize(2);
 
             ConsumerRecords<String, MovementConfirmatedRequestedEvent> records = consumer.poll(Duration.ofSeconds(10));
             assertThat(records.count()).isEqualTo(1);
