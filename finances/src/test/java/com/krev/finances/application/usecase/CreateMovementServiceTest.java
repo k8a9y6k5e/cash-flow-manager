@@ -2,7 +2,7 @@ package com.krev.finances.application.usecase;
 
 import com.krev.finances.application.dto.CreateMovementDto;
 import com.krev.finances.application.event.MovementConfirmatedRequestedEvent;
-import com.krev.finances.application.port.out.MovementConfirmationPublisher;
+import com.krev.finances.application.port.out.MovementConfirmationOutboxPort;
 import com.krev.finances.application.port.out.MovementRepositoryPort;
 import com.krev.finances.domain.entity.Movement;
 import com.krev.finances.domain.exceptions.DomainEntityException;
@@ -28,13 +28,13 @@ class CreateMovementServiceTest {
     private MovementRepositoryPort repository;
 
     @Mock
-    private MovementConfirmationPublisher publisher;
+    private MovementConfirmationOutboxPort outbox;
 
     @InjectMocks
     private CreateMovementService service;
 
     @Test
-    void savesMovementAndPublishesConfirmation() {
+    void savesMovementAndEnqueuesConfirmation() {
         CreateMovementDto request = new CreateMovementDto(MovementType.INCOME, 100L, "salary", 42L);
         Movement saved = new Movement(1L, MovementType.INCOME, 100L, "salary", 42L);
         when(repository.save(any(Movement.class))).thenReturn(saved);
@@ -42,9 +42,9 @@ class CreateMovementServiceTest {
         Movement result = service.execute(request);
 
         assertEquals(saved, result);
-        InOrder order = inOrder(repository, publisher);
+        InOrder order = inOrder(repository, outbox);
         order.verify(repository).save(any(Movement.class));
-        order.verify(publisher).publish(new MovementConfirmatedRequestedEvent("INCOME", 100L, 42L), "1");
+        order.verify(outbox).enqueue(new MovementConfirmatedRequestedEvent("INCOME", 100L, 42L), "1");
     }
 
     @Test
@@ -54,6 +54,6 @@ class CreateMovementServiceTest {
         assertThrows(DomainEntityException.class, () -> service.execute(request));
 
         verify(repository, never()).save(any());
-        verify(publisher, never()).publish(any(), any());
+        verify(outbox, never()).enqueue(any(), any());
     }
 }
