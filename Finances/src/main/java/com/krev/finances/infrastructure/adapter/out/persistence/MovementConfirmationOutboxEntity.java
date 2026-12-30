@@ -41,7 +41,6 @@ public class MovementConfirmationOutboxEntity {
     @Column(name = "user_id", nullable = false)
     private Long userId;
 
-    @CreatedDate
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
@@ -56,6 +55,13 @@ public class MovementConfirmationOutboxEntity {
         this.movementType = event.movementType();
         this.amount = event.amount();
         this.userId = event.userId();
+    }
+
+    @PrePersist
+    void setCreatedAt() {
+        if (createdAt == null) {
+            createdAt = LocalDateTime.now();
+        }
     }
 
     public MovementConfirmatedRequestedEvent toEvent() {
