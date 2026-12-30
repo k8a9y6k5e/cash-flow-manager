@@ -24,5 +24,5 @@ hs_err_pid*
 replay_pid*
 .env
 Auth/src/main/resources/application.properties
-finances/src/main/resources/application.properties
+Finances/src/main/resources/application.properties
 Auth/.aiassistant/rules/AGENTS.md
